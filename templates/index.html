@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .metrics {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+        
+        .metric {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .metric-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1em;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 House Price Predictor</h1>
+            <p>Get an instant estimate of your house value using AI</p>
+            
+            {% if metrics %}
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-label">R² Score</div>
+                    <div class="metric-value">{{ "%.3f"|format(metrics.test_r2) }}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">RMSE</div>
+                    <div class="metric-value">${{ "{:,.0f}".format(metrics.test_rmse) }}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">MAE</div>
+                    <div class="metric-value">${{ "{:,.0f}".format(metrics.test_mae) }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-container">
+            <form method="POST" action="/predict">
+                <div class="form-group">
+                    <label for="square_feet">Square Feet</label>
+                    <input type="number" id="square_feet" name="square_feet" 
+                           min="500" max="10000" step="50" value="2500" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bedrooms">Bedrooms</label>
+                        <input type="number" id="bedrooms" name="bedrooms" 
+                               min="1" max="10" value="3" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bathrooms">Bathrooms</label>
+                        <input type="number" id="bathrooms" name="bathrooms" 
+                               min="1" max="8" value="2" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="age">Age (years)</label>
+                        <input type="number" id="age" name="age" 
+                               min="0" max="100" value="10" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="garage_spaces">Garage Spaces</label>
+                        <input type="number" id="garage_spaces" name="garage_spaces" 
+                               min="0" max="5" value="2" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="distance_to_city">Distance to City (km)</label>
+                    <input type="number" id="distance_to_city" name="distance_to_city" 
+                           min="0" max="100" step="0.1" value="15" required>
+                </div>
+                
+                <button type="submit" class="submit-btn">Predict House Price</button>
+            </form>
+        </div>
+        
+        <div class="footer">
+            <p>Powered by Machine Learning | <a href="/about">Learn More</a></p>
+        </div>
+    </div>
+</body>
+</html>
