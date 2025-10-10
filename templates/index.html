@@ -4,228 +4,312 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>House Price Predictor</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 40px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-        
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-        
-        .metrics {
-            background: rgba(255,255,255,0.2);
-            padding: 20px;
-            margin-top: 20px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-        }
-        
-        .metric {
-            text-align: center;
-            padding: 10px;
-        }
-        
-        .metric-label {
-            font-size: 0.9em;
-            opacity: 0.8;
-        }
-        
-        .metric-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            margin-top: 5px;
-        }
-        
-        .form-container {
-            padding: 40px;
-        }
-        
-        .form-group {
-            margin-bottom: 25px;
-        }
-        
-        .form-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 8px;
-            color: #333;
-            font-size: 1em;
-        }
-        
-        .form-group input {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e0e0e0;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: all 0.3s;
-        }
-        
-        .form-group input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-        
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-        
-        .submit-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
-        }
-        
-        .submit-btn:active {
-            transform: translateY(0);
-        }
-        
-        .footer {
-            text-align: center;
-            padding: 20px;
-            background: #f5f5f5;
-            color: #666;
-        }
-        
-        .footer a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: 600;
-        }
-        
-        @media (max-width: 600px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            
-            .header h1 {
-                font-size: 2em;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🏠 House Price Predictor</h1>
-            <p>Get an instant estimate of your house value using AI</p>
-            
-            {% if metrics %}
-            <div class="metrics">
-                <div class="metric">
-                    <div class="metric-label">R² Score</div>
-                    <div class="metric-value">{{ "%.3f"|format(metrics.test_r2) }}</div>
-                </div>
-                <div class="metric">
-                    <div class="metric-label">RMSE</div>
-                    <div class="metric-value">${{ "{:,.0f}".format(metrics.test_rmse) }}</div>
-                </div>
-                <div class="metric">
-                    <div class="metric-label">MAE</div>
-                    <div class="metric-value">${{ "{:,.0f}".format(metrics.test_mae) }}</div>
+    <div class="container" id="app">
+        <!-- Home Page -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <h1>🏠 House Price Predictor</h1>
+                <p>Get an instant estimate of your house value using AI</p>
+                
+                <div class="metrics">
+                    <div class="metric">
+                        <div class="metric-label">R² Score</div>
+                        <div class="metric-value" id="r2Score">Loading...</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">RMSE</div>
+                        <div class="metric-value" id="rmseScore">Loading...</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">MAE</div>
+                        <div class="metric-value" id="maeScore">Loading...</div>
+                    </div>
                 </div>
             </div>
-            {% endif %}
-        </div>
-        
-        <div class="form-container">
-            <form method="POST" action="/predict">
-                <div class="form-group">
-                    <label for="square_feet">Square Feet</label>
-                    <input type="number" id="square_feet" name="square_feet" 
-                           min="500" max="10000" step="50" value="2500" required>
-                </div>
-                
-                <div class="form-row">
+            
+            <div class="form-container">
+                <form id="predictionForm">
                     <div class="form-group">
-                        <label for="bedrooms">Bedrooms</label>
-                        <input type="number" id="bedrooms" name="bedrooms" 
-                               min="1" max="10" value="3" required>
+                        <label for="square_feet">Square Feet</label>
+                        <input type="number" id="square_feet" name="square_feet" 
+                               min="500" max="10000" step="50" value="2500" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bedrooms">Bedrooms</label>
+                            <input type="number" id="bedrooms" name="bedrooms" 
+                                   min="1" max="10" value="3" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bathrooms">Bathrooms</label>
+                            <input type="number" id="bathrooms" name="bathrooms" 
+                                   min="1" max="8" value="2" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">Age (years)</label>
+                            <input type="number" id="age" name="age" 
+                                   min="0" max="100" value="10" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="garage_spaces">Garage Spaces</label>
+                            <input type="number" id="garage_spaces" name="garage_spaces" 
+                                   min="0" max="5" value="2" required>
+                        </div>
                     </div>
                     
                     <div class="form-group">
-                        <label for="bathrooms">Bathrooms</label>
-                        <input type="number" id="bathrooms" name="bathrooms" 
-                               min="1" max="8" value="2" required>
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="age">Age (years)</label>
-                        <input type="number" id="age" name="age" 
-                               min="0" max="100" value="10" required>
+                        <label for="distance_to_city">Distance to City (km)</label>
+                        <input type="number" id="distance_to_city" name="distance_to_city" 
+                               min="0" max="100" step="0.1" value="15" required>
                     </div>
                     
-                    <div class="form-group">
-                        <label for="garage_spaces">Garage Spaces</label>
-                        <input type="number" id="garage_spaces" name="garage_spaces" 
-                               min="0" max="5" value="2" required>
+                    <button type="submit" class="submit-btn">Predict House Price</button>
+                </form>
+            </div>
+            
+            <div class="footer">
+                <p>Powered by Machine Learning | <a href="#" onclick="showPage('aboutPage'); return false;">Learn More</a></p>
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="resultPage" class="page">
+            <div class="header">
+                <h1>📊 Prediction Result</h1>
+            </div>
+            
+            <div class="result-container">
+                <div class="price-display">
+                    <div class="price-label">Estimated House Price</div>
+                    <div class="price-value" id="predictedPrice">$0.00</div>
+                </div>
+                
+                <div class="details-section">
+                    <h2>Property Details</h2>
+                    <div class="detail-row">
+                        <span class="detail-label">Square Feet</span>
+                        <span class="detail-value" id="result_square_feet">0 sq ft</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Bedrooms</span>
+                        <span class="detail-value" id="result_bedrooms">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Bathrooms</span>
+                        <span class="detail-value" id="result_bathrooms">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Age</span>
+                        <span class="detail-value" id="result_age">0 years</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Garage Spaces</span>
+                        <span class="detail-value" id="result_garage">0</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Distance to City</span>
+                        <span class="detail-value" id="result_distance">0.0 km</span>
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label for="distance_to_city">Distance to City (km)</label>
-                    <input type="number" id="distance_to_city" name="distance_to_city" 
-                           min="0" max="100" step="0.1" value="15" required>
+                <div class="action-buttons">
+                    <a href="#" onclick="showPage('homePage'); return false;" class="btn btn-primary">Make Another Prediction</a>
+                    <a href="#" onclick="showPage('aboutPage'); return false;" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="aboutPage" class="page">
+            <div class="header">
+                <h1>📚 About This Project</h1>
+                <p>Learn how our AI-powered house price predictor works</p>
+            </div>
+            
+            <div class="content">
+                <div class="section">
+                    <h2>🎯 What is This?</h2>
+                    <p>
+                        This is a machine learning application that predicts house prices based on various property features. 
+                        Using a Random Forest Regressor model trained on real estate data, it provides instant price estimates 
+                        for residential properties.
+                    </p>
                 </div>
                 
-                <button type="submit" class="submit-btn">Predict House Price</button>
-            </form>
-        </div>
-        
-        <div class="footer">
-            <p>Powered by Machine Learning | <a href="/about">Learn More</a></p>
+                <div class="section">
+                    <h2>🔍 Features Used for Prediction</h2>
+                    <div class="features">
+                        <div class="feature-card">
+                            <h3>Square Feet</h3>
+                            <p>Total living area of the property in square feet</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Bedrooms</h3>
+                            <p>Number of bedrooms in the house</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Bathrooms</h3>
+                            <p>Number of bathrooms in the property</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Age</h3>
+                            <p>Age of the property in years</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Garage Spaces</h3>
+                            <p>Number of cars that can be parked</p>
+                        </div>
+                        <div class="feature-card">
+                            <h3>Distance to City</h3>
+                            <p>Distance from city center in kilometers</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>🤖 The Technology</h2>
+                    <p>
+                        Our model uses a <strong>Random Forest Regressor</strong>, an ensemble learning method that 
+                        constructs multiple decision trees and combines their predictions. This approach provides 
+                        robust and accurate estimates by reducing overfitting and handling non-linear relationships 
+                        between features.
+                    </p>
+                    <p>
+                        The model was trained on a dataset of 1,000 house records and uses feature scaling to 
+                        normalize input values, ensuring consistent and reliable predictions.
+                    </p>
+                </div>
+                
+                <div class="section">
+                    <h2>📊 Model Performance</h2>
+                    <div class="metrics-info">
+                        <h3>Current Model Metrics</h3>
+                        <div class="metric-item">
+                            <div class="metric-name">R² Score: <span id="about_r2">Loading...</span></div>
+                            <div class="metric-description">
+                                Explains the variance in house prices
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-name">RMSE: <span id="about_rmse">Loading...</span></div>
+                            <div class="metric-description">
+                                Average prediction error (Root Mean Squared Error)
+                            </div>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-name">MAE: <span id="about_mae">Loading...</span></div>
+                            <div class="metric-description">
+                                Mean Absolute Error in predictions
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="#" onclick="showPage('homePage'); return false;" class="btn-back">Back to Predictor</a>
+            </div>
         </div>
     </div>
+
+    <script>
+        // Load metrics on page load
+        async function loadMetrics() {
+            try {
+                const response = await fetch('/api/metrics');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const metrics = data.metrics;
+                    
+                    // Update home page metrics
+                    document.getElementById('r2Score').textContent = metrics.test_r2.toFixed(3);
+                    document.getElementById('rmseScore').textContent = '$' + metrics.test_rmse.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    document.getElementById('maeScore').textContent = '$' + metrics.test_mae.toLocaleString('en-US', {maximumFractionDigits: 0});
+                    
+                    // Update about page metrics
+                    document.getElementById('about_r2').textContent = metrics.test_r2.toFixed(4);
+                    document.getElementById('about_rmse').textContent = '$' + metrics.test_rmse.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    document.getElementById('about_mae').textContent = '$' + metrics.test_mae.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                }
+            } catch (error) {
+                console.error('Error loading metrics:', error);
+            }
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const sqft = parseFloat(document.getElementById('square_feet').value);
+            const bed = parseInt(document.getElementById('bedrooms').value);
+            const bath = parseInt(document.getElementById('bathrooms').value);
+            const age = parseInt(document.getElementById('age').value);
+            const garage = parseInt(document.getElementById('garage_spaces').value);
+            const dist = parseFloat(document.getElementById('distance_to_city').value);
+            
+            // Show loading state
+            const submitBtn = this.querySelector('.submit-btn');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Predicting...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        square_feet: sqft,
+                        bedrooms: bed,
+                        bathrooms: bath,
+                        age: age,
+                        garage_spaces: garage,
+                        distance_to_city: dist
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const price = data.predicted_price;
+                    
+                    // Update result page
+                    document.getElementById('predictedPrice').textContent = '$' + price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    document.getElementById('result_square_feet').textContent = sqft.toLocaleString() + ' sq ft';
+                    document.getElementById('result_bedrooms').textContent = bed;
+                    document.getElementById('result_bathrooms').textContent = bath;
+                    document.getElementById('result_age').textContent = age + ' years';
+                    document.getElementById('result_garage').textContent = garage;
+                    document.getElementById('result_distance').textContent = dist.toFixed(1) + ' km';
+                    
+                    showPage('resultPage');
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error making prediction: ' + error.message);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Load metrics when page loads
+        loadMetrics();
+    </script>
 </body>
 </html>
